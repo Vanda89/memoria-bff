@@ -9,7 +9,9 @@ export class SheetsResolver {
   constructor(private readonly sheetsService: SheetsService) {}
 
   @Mutation(() => Sheet)
-  createSheet(@Args('createSheetInput') createSheetDto: CreateSheetInput) {
+  createSheet(
+    @Args('createSheetInput') createSheetDto: CreateSheetInput,
+  ): Promise<Sheet> {
     return this.sheetsService.create(createSheetDto);
   }
 
@@ -19,7 +21,7 @@ export class SheetsResolver {
   }
 
   @Query(() => Sheet, { name: 'sheet' })
-  findOne(@Args('id', { type: () => ID }) id: string) {
+  findOne(@Args('id', { type: () => ID }) id: string): Promise<Sheet> {
     return this.sheetsService.findOne(id);
   }
 
@@ -27,12 +29,12 @@ export class SheetsResolver {
   updateSheet(
     @Args('id', { type: () => ID }) id: string,
     @Args('updateSheetInput') updateSheetDto: UpdateSheetInput,
-  ) {
+  ): Promise<Sheet> {
     return this.sheetsService.update(id, updateSheetDto);
   }
 
   @Mutation(() => Boolean)
-  removeSheet(@Args('id', { type: () => ID }) id: string) {
+  removeSheet(@Args('id', { type: () => ID }) id: string): Promise<boolean> {
     return this.sheetsService.remove(id);
   }
 }

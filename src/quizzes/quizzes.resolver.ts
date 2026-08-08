@@ -22,17 +22,19 @@ export class QuizzesResolver {
   ) {}
 
   @Mutation(() => Quiz)
-  createQuiz(@Args('createQuizInput') createQuizInput: CreateQuizInput) {
+  createQuiz(
+    @Args('createQuizInput') createQuizInput: CreateQuizInput,
+  ): Promise<Quiz> {
     return this.quizzesService.create(createQuizInput);
   }
 
   @Query(() => [Quiz], { name: 'quizzes' })
-  findAll() {
+  findAll(): Promise<Quiz[]> {
     return this.quizzesService.findAll();
   }
 
   @Query(() => Quiz, { name: 'quiz' })
-  findOne(@Args('id', { type: () => ID }) id: string) {
+  findOne(@Args('id', { type: () => ID }) id: string): Promise<Quiz> {
     return this.quizzesService.findOne(id);
   }
 
@@ -40,17 +42,17 @@ export class QuizzesResolver {
   updateQuiz(
     @Args('id', { type: () => ID }) id: string,
     @Args('updateQuizInput') updateQuizInput: UpdateQuizInput,
-  ) {
+  ): Promise<Quiz> {
     return this.quizzesService.update(id, updateQuizInput);
   }
 
   @Mutation(() => Boolean)
-  removeQuiz(@Args('id', { type: () => ID }) id: string) {
+  removeQuiz(@Args('id', { type: () => ID }) id: string): Promise<boolean> {
     return this.quizzesService.remove(id);
   }
 
   @ResolveField(() => Sheet, { nullable: true })
-  sheet(@Parent() quiz: Quiz) {
+  sheet(@Parent() quiz: Quiz): Promise<Sheet | null> {
     return this.sheetLoader.loader.load(quiz.sheetId);
   }
 }

@@ -24,17 +24,17 @@ export class QuestionsResolver {
   @Mutation(() => Question)
   createQuestion(
     @Args('createQuestionInput') createQuestionInput: CreateQuestionInput,
-  ) {
+  ): Promise<Question> {
     return this.questionsService.create(createQuestionInput);
   }
 
   @Query(() => [Question], { name: 'questions' })
-  findAll() {
+  findAll(): Promise<Question[]> {
     return this.questionsService.findAll();
   }
 
   @Query(() => Question, { name: 'question' })
-  findOne(@Args('id', { type: () => ID }) id: string) {
+  findOne(@Args('id', { type: () => ID }) id: string): Promise<Question> {
     return this.questionsService.findOne(id);
   }
 
@@ -42,17 +42,17 @@ export class QuestionsResolver {
   updateQuestion(
     @Args('id', { type: () => ID }) id: string,
     @Args('updateQuestionInput') updateQuestionInput: UpdateQuestionInput,
-  ) {
+  ): Promise<Question> {
     return this.questionsService.update(id, updateQuestionInput);
   }
 
   @Mutation(() => Boolean)
-  removeQuestion(@Args('id', { type: () => ID }) id: string) {
+  removeQuestion(@Args('id', { type: () => ID }) id: string): Promise<boolean> {
     return this.questionsService.remove(id);
   }
 
   @ResolveField(() => Quiz, { nullable: true })
-  quiz(@Parent() question: Question) {
+  quiz(@Parent() question: Question): Promise<Quiz | null> {
     return this.quizLoader.loader.load(question.quizId);
   }
 }

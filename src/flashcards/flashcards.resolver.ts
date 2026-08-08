@@ -24,17 +24,17 @@ export class FlashcardsResolver {
   @Mutation(() => Flashcard)
   createFlashcard(
     @Args('createFlashcardInput') createFlashcardDto: CreateFlashcardInput,
-  ) {
+  ): Promise<Flashcard> {
     return this.flashcardsService.create(createFlashcardDto);
   }
 
   @Query(() => [Flashcard], { name: 'flashcards' })
-  findAll() {
+  findAll(): Promise<Flashcard[]> {
     return this.flashcardsService.findAll();
   }
 
   @Query(() => Flashcard, { name: 'flashcard' })
-  findOne(@Args('id', { type: () => ID }) id: string) {
+  findOne(@Args('id', { type: () => ID }) id: string): Promise<Flashcard> {
     return this.flashcardsService.findOne(id);
   }
 
@@ -42,17 +42,19 @@ export class FlashcardsResolver {
   updateFlashcard(
     @Args('id', { type: () => ID }) id: string,
     @Args('updateFlashcardInput') updateFlashcardDto: UpdateFlashcardInput,
-  ) {
+  ): Promise<Flashcard> {
     return this.flashcardsService.update(id, updateFlashcardDto);
   }
 
   @Mutation(() => Boolean)
-  removeFlashcard(@Args('id', { type: () => ID }) id: string) {
+  removeFlashcard(
+    @Args('id', { type: () => ID }) id: string,
+  ): Promise<boolean> {
     return this.flashcardsService.remove(id);
   }
 
   @ResolveField(() => Sheet, { nullable: true })
-  sheet(@Parent() flashcard: Flashcard) {
+  sheet(@Parent() flashcard: Flashcard): Promise<Sheet | null> {
     return this.sheetLoader.loader.load(flashcard.sheetId);
   }
 }
