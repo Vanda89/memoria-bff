@@ -9,6 +9,7 @@ import { QuestionMapper } from './mappers/question.mapper';
 import { StrapiResponse } from '../strapi/strapi-response.interface';
 import { Question } from './entities/question.entity';
 import { AxiosError } from 'axios';
+import qs from 'qs';
 
 @Injectable()
 export class QuestionsService {
@@ -124,5 +125,32 @@ export class QuestionsService {
         ),
     );
     return true;
+  }
+
+  async findByQuizIds(quizIds: string[]): Promise<Question[]> {
+    const query = qs.stringify(
+      {
+        filters: { quiz: { documentId: { $in: quizIds } } },
+      },
+      { encodeValuesOnly: true },
+    );
+    const response = await firstValueFrom(
+      this.httpService
+        .get<StrapiResponse<StrapiQuestion[]>>(
+          `${this.resourceUrl}?populate=quiz&populate=choices&${query}`,
+        )
+        .pipe(
+          catchError((error: AxiosError) => {
+            if (error.response) {
+              this.logger.error(error.response.data);
+              throw new Error(error.message);
+            }
+            throw error;
+          }),
+        ),
+    );
+    return response.data.data.map((question) =>
+      QuestionMapper.fromStrapi(question),
+    );
   }
 }
