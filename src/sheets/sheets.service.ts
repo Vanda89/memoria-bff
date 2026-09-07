@@ -1,139 +1,33 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { HttpService } from '@nestjs/axios';
+import { Injectable, Inject } from '@nestjs/common';
+import { SHEETS_REPOSITORY } from './interfaces/sheets-repository.interface';
+import type { SheetsRepository } from './interfaces/sheets-repository.interface';
 import { CreateSheetInput } from './dto/create-sheet.input';
 import { Sheet } from './entities/sheet.entity';
-import { catchError, firstValueFrom } from 'rxjs';
-import { AxiosError } from 'axios';
-import { ConfigService } from '@nestjs/config';
-import { StrapiResponse } from '../strapi/strapi-response.interface';
 import { UpdateSheetInput } from './dto/update-sheet.input';
-import { StrapiSheet } from './interfaces/strapi-sheet.interface';
-import { SheetMapper } from './mappers/sheet.mapper';
-import qs from 'qs';
 
 @Injectable()
 export class SheetsService {
-  private readonly logger = new Logger(SheetsService.name);
-  private readonly resourceUrl: string;
-
   constructor(
-    private readonly httpService: HttpService,
-    private readonly configService: ConfigService,
-  ) {
-    this.resourceUrl = `${this.configService.getOrThrow('strapi.url')}/sheets`;
-  }
+    @Inject(SHEETS_REPOSITORY)
+    private readonly repository: SheetsRepository,
+  ) {}
 
-  async create(createSheetDto: CreateSheetInput): Promise<Sheet> {
-    const {
-      data: { data: sheet },
-    } = await firstValueFrom(
-      this.httpService
-        .post<StrapiResponse<StrapiSheet>>(this.resourceUrl, {
-          data: createSheetDto,
-        })
-        .pipe(
-          catchError((error: AxiosError) => {
-            if (error.response) {
-              this.logger.error(error.response.data);
-              throw new Error(error.message);
-            }
-            throw error;
-          }),
-        ),
-    );
-    return SheetMapper.fromStrapi(sheet);
+  create(createSheetDto: CreateSheetInput): Promise<Sheet> {
+    return this.repository.create(createSheetDto);
   }
-
-  async findAll(): Promise<Sheet[]> {
-    const response = await firstValueFrom(
-      this.httpService
-        .get<StrapiResponse<StrapiSheet[]>>(this.resourceUrl)
-        .pipe(
-          catchError((error: AxiosError) => {
-            if (error.response) {
-              this.logger.error(error.response.data);
-              throw new Error(error.message);
-            }
-            throw error;
-          }),
-        ),
-    );
-    return response.data.data.map((sheet) => SheetMapper.fromStrapi(sheet));
+  findAll(): Promise<Sheet[]> {
+    return this.repository.findAll();
   }
-
-  async findOne(id: string): Promise<Sheet> {
-    const response = await firstValueFrom(
-      this.httpService
-        .get<StrapiResponse<StrapiSheet>>(`${this.resourceUrl}/${id}`)
-        .pipe(
-          catchError((error: AxiosError) => {
-            if (error.response) {
-              this.logger.error(error.response.data);
-              throw new Error(error.message);
-            }
-            throw error;
-          }),
-        ),
-    );
-    return SheetMapper.fromStrapi(response.data.data);
+  findOne(id: string): Promise<Sheet> {
+    return this.repository.findOne(id);
   }
-
-  async findByIds(ids: string[]): Promise<Sheet[]> {
-    const query = qs.stringify(
-      { filters: { documentId: { $in: ids } } },
-      { encodeValuesOnly: true },
-    );
-    const response = await firstValueFrom(
-      this.httpService
-        .get<StrapiResponse<StrapiSheet[]>>(`${this.resourceUrl}?${query}`)
-        .pipe(
-          catchError((error: AxiosError) => {
-            if (error.response) {
-              this.logger.error(error.response.data);
-              throw new Error(error.message);
-            }
-            throw error;
-          }),
-        ),
-    );
-    return response.data.data.map((sheet) => SheetMapper.fromStrapi(sheet));
+  findByIds(ids: string[]): Promise<Sheet[]> {
+    return this.repository.findByIds(ids);
   }
-
-  async update(id: string, updateSheetDto: UpdateSheetInput): Promise<Sheet> {
-    const {
-      data: { data: sheet },
-    } = await firstValueFrom(
-      this.httpService
-        .put<StrapiResponse<StrapiSheet>>(`${this.resourceUrl}/${id}`, {
-          data: updateSheetDto,
-        })
-        .pipe(
-          catchError((error: AxiosError) => {
-            if (error.response) {
-              this.logger.error(error.response.data);
-              throw new Error(error.message);
-            }
-            throw error;
-          }),
-        ),
-    );
-    return SheetMapper.fromStrapi(sheet);
+  update(id: string, updateSheetDto: UpdateSheetInput): Promise<Sheet> {
+    return this.repository.update(id, updateSheetDto);
   }
-
-  async remove(id: string): Promise<boolean> {
-    await firstValueFrom(
-      this.httpService
-        .delete<StrapiResponse<StrapiSheet>>(`${this.resourceUrl}/${id}`)
-        .pipe(
-          catchError((error: AxiosError) => {
-            if (error.response) {
-              this.logger.error(error.response.data);
-              throw new Error(error.message);
-            }
-            throw error;
-          }),
-        ),
-    );
-    return true;
+  remove(id: string): Promise<boolean> {
+    return this.repository.remove(id);
   }
 }
